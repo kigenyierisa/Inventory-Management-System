@@ -1,0 +1,190 @@
+<?php
+
+require_once 'core.php';
+
+$orderId = (int)$_POST['orderId'];
+
+$stmt = $connect->prepare("SELECT order_date, client_name, client_contact, sub_total, vat, total_amount, discount, grand_total, paid, due, payment_place, gstn FROM orders WHERE order_id = ?");
+$stmt->bind_param("i", $orderId);
+$stmt->execute();
+$orderData = $stmt->get_result()->fetch_array();
+
+$orderDate    = htmlspecialchars($orderData[0]);
+$clientName   = htmlspecialchars($orderData[1]);
+$clientContact = htmlspecialchars($orderData[2]);
+$subTotal     = $orderData[3];
+$vat          = $orderData[4];
+$totalAmount  = $orderData[5];
+$discount     = $orderData[6];
+$grandTotal   = $orderData[7];
+$paid         = $orderData[8];
+$due          = $orderData[9];
+$payment_place = $orderData[10];
+$gstn         = htmlspecialchars($orderData[11]);
+
+$itemStmt = $connect->prepare("SELECT order_item.product_id, order_item.rate, order_item.quantity, order_item.total, product.product_name FROM order_item INNER JOIN product ON order_item.product_id = product.product_id WHERE order_item.order_id = ?");
+$itemStmt->bind_param("i", $orderId);
+$itemStmt->execute();
+$orderItemResult = $itemStmt->get_result();
+
+$table = '<style>
+.star img {
+    visibility: visible;
+}</style>
+<table align="center" cellpadding="0" cellspacing="0" style="width: 100%;border:1px solid black;margin-bottom: 10px;">
+               <tbody>
+                  <tr>
+                     <td colspan="5" style="text-align:center;color: red;text-decoration: underline;    font-size: 25px;">TAX INVOICE</td>
+                  </tr>
+                  <tr>
+                     <td rowspan="8" colspan="2" style="border-left:1px solid black;" background-image="logo.jpg"><img src="/logo.jpg" alt="logo" width="250px;"></td>
+                     <td colspan="3" style=" text-align: right;">ORIGINAL</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style=" text-align: right;">DUPLICATE</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style=" text-align: right;color: red;font-style: italic;font-weight: 600;text-decoration: underline;font-size: 25px;">IMS</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style=" text-align: right;">Nr. Your First Address,</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style=" text-align: right;">Cityname,Pincode</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style=" text-align: right;">Tele: 1234567890,1478523690.</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style=" text-align: right;">Email: email0@email.co.in</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style=" text-align: right;color: blue;text-decoration: underline;">email0@email.co.in</td>
+                  </tr>
+                  <tr>
+                     <td colspan="2" style="padding: 0px;vertical-align: top;border-right:1px solid black;">
+                        <table align="left" cellpadding="0" cellspacing="0" style="border: thin solid black; width: 100%">
+                           <tbody>
+                              <tr>
+                                 <td style="width: 74px;vertical-align: top;color: red;" rowspan="3">TO, </td>
+                                 <td style="border-bottom-style: solid; border-bottom-width: thin; border-bottom-color: red">&nbsp;'.$clientName.'</td>
+                              </tr>
+                              <tr>
+                                 <td style="border-bottom-style: solid; border-bottom-width: thin; border-bottom-color: black">&nbsp;</td>
+                              </tr>
+                              <tr>
+                                 <td style="border-bottom-style: solid; border-bottom-width: thin; border-bottom-color: black">&nbsp;</td>
+                              </tr>
+                           </tbody>
+                        </table>
+                        <table align="left" cellspacing="0" style="width: 100%; border-right-style: solid; border-bottom-style: solid; border-left-style: solid; border-right-width: thin; border-bottom-width: thin; border-left-width: thin; border-right-color: black; border-bottom-color: black; border-left-color: black;">
+                           <tbody>
+                              <tr>
+                                 <td style=" border-bottom-style: solid; border-bottom-width: thin; border-bottom-color: red;color: red;">G.S.T.IN :'.$gstn.'</td>
+                                 <td style="border-left-style: solid; border-left-width: thin; border-left-color: black; border-bottom-style: solid; border-bottom-width: thin; border-bottom-color: red;color: red;">Mobile No: '.$clientContact.'</td>
+                              </tr>
+                           </tbody>
+                        </table>
+                     </td>
+                     <td style="padding: 0px;vertical-align: top;" colspan="3">
+                        <table align="left" cellpadding="0" cellspacing="0" style="width: 100%">
+                           <tbody>
+                              <tr>
+                                 <td style="border-bottom-style: solid;border-bottom-width: thin;border-bottom-color: black;border-top: 1px solid black;border-right: 1px solid black;color: red;">Bill No : .</td>
+                              </tr>
+                              <tr>
+                                 <td style="border-bottom-style: solid;border-bottom-width: thin;border-bottom-color: black;border-right: 1px solid black;    color: red;">Date: '.$orderDate.'</td>
+                              </tr>
+                              <tr>
+                                 <td style="border-bottom-style: solid;border-bottom-width: thin;border-bottom-color: black;height: 52px;border-right: 1px solid black;    color: red;">G.S.T.IN: lorem ipsum</td>
+                              </tr>
+                           </tbody>
+                        </table>
+                     </td>
+                  </tr>
+                  <tr>
+                     <td style="width: 123px;text-align: center;background-color: black;color: white;border-right: 1px solid white;border-left: 1px solid black;border-bottom: 1px solid black;-webkit-print-color-adjust: exact;">D.C.NO<br>
+                        &amp;DATE
+                     </td>
+                     <td style="width: 50%;text-align: center;border-top-style: solid;border-right-style: solid;border-bottom-style: solid;border-top-width: thin;border-right-width: thin;border-bottom-width: thin;border-top-color: black;border-right-color: white;border-bottom-color: black;color: white;background-color: black;-webkit-print-color-adjust: exact;">Description Of Goods</td>
+                     <td style="width: 150px;text-align: center;border-top-style: solid;border-right-style: solid;border-bottom-style: solid;border-top-width: thin;border-right-width: thin;border-bottom-width: thin;border-top-color: black;border-right-color: #fff;border-bottom-color: black;background-color: black;color: white;-webkit-print-color-adjust: exact;">Qty.</td>
+                     <td style="width: 150px;text-align: center;border-top-style: solid;border-right-style: solid;border-bottom-style: solid;border-top-width: thin;border-right-width: thin;border-bottom-width: thin;border-top-color: black;border-right-color: #fff;border-bottom-color: black;background-color: black;color: white;-webkit-print-color-adjust: exact;">Rate&nbsp; KSh<br>
+                        Cents
+                     </td>
+                     <td style="width: 150px;text-align: center;border-top-style: solid;border-right-style: solid;border-bottom-style: solid;border-top-width: thin;border-right-width: thin;border-bottom-width: thin;border-top-color: black;border-right-color: black;border-bottom-color: black;color: white;background-color: black;-webkit-print-color-adjust: exact;">Amount&nbsp; KSh<br>
+                        &nbsp;Cents
+                     </td>
+                  </tr>';
+
+$x = 1;
+$vat_local = 0;
+$vat_export = 0;
+if($payment_place == 2) {
+	$vat_export = $subTotal * 16 / 100;
+} else {
+	$vat_local = $subTotal * 16 / 100;
+}
+$total = $subTotal + $vat_local + $vat_export;
+
+while($row = $orderItemResult->fetch_array()) {
+	$table .= '<tr>
+                     <td style="border-left: 1px solid black;border-right: 1px solid black;height: 27px;">'.$x.'</td>
+                     <td style="border-left: 1px solid black;height: 27px;">'.htmlspecialchars($row[4]).'</td>
+                     <td style="border-left: 1px solid black;height: 27px;">'.(int)$row[2].'</td>
+                     <td style="border-left: 1px solid black;height: 27px;">'.htmlspecialchars($row[1]).'</td>
+                     <td style="border-left: 1px solid black;border-right: 1px solid black;height: 27px;">'.htmlspecialchars($row[3]).'</td>
+                  </tr>';
+	$x++;
+}
+
+$vatLabel = ($payment_place == 2) ? "VAT 16% (Export)" : "VAT 16%";
+$vatAmount = ($payment_place == 2) ? $vat_export : $vat_local;
+
+$table .= '
+                  <tr style="border-bottom: 1px solid black;">
+                     <td style="border-left: 1px solid black;border-right: 1px solid black;height: 27px;"></td>
+                     <td style="border-left: 1px solid black;height: 27px;"></td>
+                     <td style="border-left: 1px solid black;height: 27px;"></td>
+                     <td style="width: 149px;border-right-style: solid;border-bottom-style: solid;border-right-width: thin;border-bottom-width: thin;border-right-color: black;border-bottom-color: #000;background-color: black;color: white;padding-left: 5px;-webkit-print-color-adjust: exact;">Total</td>
+                     <td style="width: 218px; border-top-style: solid; border-right-style: solid; border-bottom-style: solid; border-top-width: thin; border-right-width: thin; border-bottom-width: thin; border-top-color: black; border-right-color: black; border-bottom-color: black;">'.$subTotal.'</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style="border-top: 1px solid black;border-bottom: 1px solid black;border-left: 1px solid black;padding: 5px;">Bank Details: KCB Bank</td>
+                     <td rowspan="2" style="border-bottom: 1px solid black;width: 199px;color: white;background-color: black;padding-left: 5px;-webkit-print-color-adjust: exact;">'.$vatLabel.'</td>
+                     <td rowspan="2" style="border-bottom: 1px solid black;width: 288px;border-right: 1px solid black;">'.$vatAmount.'</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style="border-bottom: 1px solid black;width: 859px;border-left: 1px solid black;padding: 5px;">Branch: Nairobi Branch</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style="border-bottom: 1px solid black;border-left: 1px solid black;padding: 5px;">Account Number: 123456789</td>
+                     <td rowspan="2" style="border-bottom: 1px solid black;width: 149px;background-color: black;color: white;padding-left: 5px;-webkit-print-color-adjust: exact;">Total Tax</td>
+                     <td rowspan="2" style="width:218px;border-bottom: 1px solid black;border-right: 1px solid black;">'.$vatAmount.'</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style="border-bottom: 1px solid black;border-left: 1px solid black;padding: 5px;">Company: Your Company Name</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style="border-bottom: 1px solid black;border-left: 1px solid black;padding: 5px;">VAT PIN: P051234567M</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style="border-left: 1px solid black;border-bottom: 1px solid black;color: red;padding: 5px;">Amount in words</td>
+                     <td style="border-bottom: 1px solid #fff;background-color: black;color: white;padding: 5px;-webkit-print-color-adjust: exact;">G. Total</td>
+                     <td style="border-bottom: 1px solid black;border-right: 1px solid;">'.$total.'</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style="border-left: 1px solid black;border-bottom: 1px solid black;padding: 5px;border-right: 1px solid black;">* Subject to lorem ipsum             <span style="float: right;"> E.&amp;.O.E.</span></td>
+                     <td rowspan="2" colspan="2" style="vertical-align: bottom;padding: 5px;color: red;border-right: 1px solid black;text-align: center;">for, Company Name</td>
+                  </tr>
+                  <tr>
+                     <td colspan="3" style="border-left: 1px solid black;padding-left: 5px;border-right: 1px solid black;">
+                        * Intrest will be charged upon all acounts
+                        <p style="margin: 0px;">remaning unpaid after due date</p>
+                     </td>
+                  </tr>
+               </tbody>
+            </table>';
+
+$connect->close();
+
+echo $table;
